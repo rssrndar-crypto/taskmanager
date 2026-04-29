@@ -64,21 +64,31 @@ The application uses H2 in-memory database. You can access the H2 console at `ht
 
 The frontend is served as static files from `src/main/resources/static/`. All API calls are made to the backend using fetch API.
 
-## Deploying to Render
+## Deploying as a College Project
 
-This project can be deployed to Render with the built-in Java environment.
+You can deploy this Java Spring Boot app on a student-friendly platform such as Heroku, Railway, or Fly.io.
 
-1. Connect your GitHub repository to Render.
-2. Create a new **Web Service**.
-3. Use these settings:
-   - Environment: `Java`
+### Heroku Deployment
+
+1. Create a new app on Heroku.
+2. Connect your GitHub repository: `rssrndar-crypto/taskmanager`.
+3. Use the following settings:
    - Build Command: `mvn -DskipTests clean package`
    - Start Command: `java -jar target/taskmanager-0.0.1-SNAPSHOT.jar`
-4. Render will automatically set the `PORT` environment variable.
+4. Heroku will automatically set the `PORT` environment variable.
 
-### Optional Render manifest
+This repo already includes:
+- `Procfile` for Heroku startup
+- `system.properties` for Java 17
+- `Dockerfile` for Docker-based deployment
 
-A `render.yaml` manifest is included for easy deployment with Render.
+### Railway / Fly.io Deployment
+
+If you prefer Railway or Fly.io, use the same build and start commands and point the platform to the repo.
+
+### Notes
+
+This app uses an in-memory H2 database for demonstration purposes. For a production-ready college project, you can switch to PostgreSQL or MySQL and update the datasource settings.
 
 ## License
 
