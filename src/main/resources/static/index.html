@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskBoard Pro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --surface3: #2a2a3a;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f8;
+    --text2: #9898b8;
+    --text3: #5f5f80;
+    --accent: #7c6af7;
+    --accent2: #a89cf8;
+    --green: #3dd68c;
+    --amber: #f5a623;
+    --red: #ff5f5f;
+    --blue: #4da6ff;
+    --pink: #f06292;
+    --teal: #26c6da;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --font: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { font-size: 14px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,15,19,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 52px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .logo { font-size: 17px; font-weight: 800; color: var(--accent2); letter-spacing: -0.5px; flex-shrink: 0; }
+  .logo span { color: var(--text3); font-weight: 400; }
+  .topbar-center { flex: 1; display: flex; align-items: center; gap: 10px; }
+  .search-wrap { position: relative; flex: 1; max-width: 320px; }
+  .search-wrap input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px 6px 34px;
+    color: var(--text); font-family: var(--font); font-size: 13px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+  .filter-pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border2); color: var(--text2); cursor: pointer; white-space: nowrap;
+    transition: all 0.15s; font-family: var(--mono); letter-spacing: 0.5px;
+  }
+  .pill:hover, .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+  .btn-sm {
+    padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border2); background: var(--surface2);
+    color: var(--text); font-family: var(--font); transition: all 0.15s; white-space: nowrap;
+  }
+  .btn-sm:hover { background: var(--surface3); border-color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+  .stats-bar { display: flex; gap: 14px; }
+  .stat-chip { font-size: 11px; font-family: var(--mono); color: var(--text3); display: flex; gap: 4px; align-items: center; }
+  .stat-chip b { color: var(--text2); }
+
+  /* ===== SUBBAR ===== */
+  .subbar {
+    padding: 10px 20px; display: flex; gap: 10px; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .sort-select {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2); border-radius: 7px; padding: 5px 10px;
+    font-size: 12px; font-family: var(--font); outline: none; cursor: pointer;
+  }
+  .sort-select:focus { border-color: var(--accent); }
+  .label-filter { display: flex; gap: 6px; }
+  .lf-dot {
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .lf-dot.active { border-color: var(--text); transform: scale(1.15); }
+  .spacer { flex: 1; }
+  .view-toggle { display: flex; gap: 4px; }
+  .vt-btn {
+    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    border-radius: 7px; border: 1px solid var(--border); background: transparent;
+    color: var(--text3); cursor: pointer; font-size: 14px; transition: all 0.15s;
+  }
+  .vt-btn.active, .vt-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  /* ===== BOARD ===== */
+  .board-wrap {
+    display: flex; gap: 14px; padding: 20px;
+    overflow-x: auto; min-height: calc(100vh - 120px);
+    align-items: flex-start;
+  }
+  .board-wrap::-webkit-scrollbar { height: 6px; }
+  .board-wrap::-webkit-scrollbar-track { background: transparent; }
+  .board-wrap::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  /* ===== COLUMN ===== */
+  .col {
+    width: 280px; flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    display: flex; flex-direction: column; max-height: calc(100vh - 140px);
+    transition: box-shadow 0.2s;
+  }
+  .col.drag-over { box-shadow: 0 0 0 2px var(--accent); }
+  .col-header {
+    padding: 14px 14px 10px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .col-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .col-title { font-size: 13px; font-weight: 700; flex: 1; letter-spacing: 0.3px; }
+  .col-count {
+    background: var(--surface3); border-radius: 20px;
+    padding: 1px 8px; font-size: 11px; font-family: var(--mono); color: var(--text3);
+  }
+  .col-actions { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; border: none; background: transparent; color: var(--text3);
+    cursor: pointer; font-size: 14px; transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface3); color: var(--text); }
+
+  .cards-list {
+    flex: 1; overflow-y: auto; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    min-height: 60px;
+  }
+  .cards-list::-webkit-scrollbar { width: 4px; }
+  .cards-list::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+  .add-card-row { padding: 8px 10px 12px; flex-shrink: 0; }
+  .add-card-btn {
+    width: 100%; padding: 8px; border-radius: 8px; border: 1px dashed var(--border2);
+    background: transparent; color: var(--text3); font-family: var(--font); font-size: 12px;
+    cursor: pointer; text-align: left; transition: all 0.15s; display: flex; gap: 6px; align-items: center;
+  }
+  .add-card-btn:hover { border-color: var(--accent); color: var(--accent2); background: rgba(124,106,247,0.06); }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    cursor: grab;
+    transition: all 0.15s;
+    position: relative;
+    user-select: none;
+  }
+  .card:hover { border-color: var(--border2); box-shadow: 0 4px 16px rgba(0,0,0,0.3); transform: translateY(-1px); }
+  .card.dragging { opacity: 0.4; cursor: grabbing; }
+  .card-labels { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+  .clabel {
+    padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700;
+    font-family: var(--mono); letter-spacing: 0.5px; opacity: 0.9;
+  }
+  .card-title { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--text); margin-bottom: 8px; }
+  .card-desc { font-size: 11px; color: var(--text3); line-height: 1.5; margin-bottom: 8px; font-family: var(--mono); }
+  .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-due {
+    font-size: 10px; font-family: var(--mono); padding: 2px 7px; border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+  .card-due.overdue { border-color: var(--red); color: var(--red); background: rgba(255,95,95,0.08); }
+  .card-due.soon { border-color: var(--amber); color: var(--amber); background: rgba(245,166,35,0.08); }
+  .card-due.ok { border-color: var(--green); color: var(--green); background: rgba(61,214,140,0.08); }
+  .card-priority {
+    font-size: 10px; font-family: var(--mono); font-weight: 700; letter-spacing: 0.5px;
+  }
+  .card-assignee {
+    margin-left: auto; width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .card-checklist-bar { margin-top: 8px; }
+  .checklist-prog { height: 3px; background: var(--surface3); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+  .checklist-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s; }
+  .checklist-txt { font-size: 10px; font-family: var(--mono); color: var(--text3); }
+  .card-comments-badge {
+    font-size: 10px; font-family: var(--mono); color: var(--text3); display: flex; gap: 3px; align-items: center;
+  }
+  .card-footer-actions {
+    position: absolute; top: 8px; right: 8px; display: none; gap: 4px;
+  }
+  .card:hover .card-footer-actions { display: flex; }
+  .card-action-btn {
+    width: 20px; height: 20px; border-radius: 4px; border: none;
+    background: var(--surface3); color: var(--text3); cursor: pointer; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.1s;
+  }
+  .card-action-btn:hover { background: var(--accent); color: #fff; }
+
+  /* ===== ADD COLUMN ===== */
+  .add-col {
+    width: 260px; flex-shrink: 0;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius-lg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 30px; cursor: pointer;
+    transition: all 0.2s; color: var(--text3);
+    min-height: 120px;
+  }
+  .add-col:hover { border-color: var(--accent); color: var(--accent2); background: rgba(124,106,247,0.04); }
+  .add-col-icon { font-size: 24px; }
+  .add-col-txt { font-size: 13px; font-weight: 600; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999; padding: 20px; backdrop-filter: blur(4px);
+  }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius-lg); width: 100%; max-width: 560px;
+    max-height: 90vh; overflow-y: auto; padding: 24px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .modal::-webkit-scrollbar { width: 4px; }
+  .modal::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 8px; border: none;
+    background: var(--surface3); color: var(--text2); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--red); color: #fff; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 11px; font-weight: 700; color: var(--text3); letter-spacing: 0.8px; font-family: var(--mono); }
+  .form-input, .form-textarea, .form-select {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; color: var(--text);
+    font-family: var(--font); font-size: 13px; outline: none; width: 100%;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
+  .form-textarea { min-height: 80px; resize: vertical; }
+  .form-select { cursor: pointer; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .label-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lp-item {
+    display: flex; align-items: center; gap: 5px; padding: 4px 10px;
+    border-radius: 6px; cursor: pointer; border: 1px solid transparent;
+    font-size: 11px; font-weight: 600; transition: all 0.15s;
+    font-family: var(--mono);
+  }
+  .lp-item.selected { border-color: rgba(255,255,255,0.3); opacity: 1; }
+  .lp-item:not(.selected) { opacity: 0.5; }
+  .checklist-section { display: flex; flex-direction: column; gap: 6px; }
+  .checklist-add { display: flex; gap: 8px; }
+  .checklist-add input { flex: 1; }
+  .cl-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .cl-item input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+  .cl-item-txt { flex: 1; font-size: 12px; font-family: var(--mono); }
+  .cl-item-txt.done { text-decoration: line-through; color: var(--text3); }
+  .cl-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 13px; }
+  .cl-del:hover { color: var(--red); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  .btn-full {
+    padding: 9px 20px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border2); background: var(--surface2);
+    color: var(--text); font-family: var(--font); transition: all 0.15s;
+  }
+  .btn-full:hover { background: var(--surface3); }
+  .btn-full.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-full.accent:hover { background: var(--accent2); border-color: var(--accent2); }
+  .btn-full.danger { background: rgba(255,95,95,0.15); border-color: var(--red); color: var(--red); }
+  .btn-full.danger:hover { background: var(--red); color: #fff; }
+
+  /* ===== COMMENTS ===== */
+  .comments-section { display: flex; flex-direction: column; gap: 10px; }
+  .comment-item { display: flex; gap: 10px; }
+  .comment-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+  .comment-body { flex: 1; }
+  .comment-author { font-size: 11px; font-weight: 700; color: var(--accent2); }
+  .comment-time { font-size: 10px; font-family: var(--mono); color: var(--text3); }
+  .comment-text { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+  .comment-input-row { display: flex; gap: 8px; }
+  .comment-input-row input { flex: 1; }
+
+  /* ===== TOAST ===== */
+  .toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; }
+  .toast {
+    background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px;
+    padding: 10px 16px; font-size: 12px; color: var(--text); font-family: var(--mono);
+    display: flex; gap: 10px; align-items: center;
+    animation: slideIn 0.2s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    max-width: 280px;
+  }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .toast.fadeOut { animation: fadeOut 0.3s ease forwards; }
+  @keyframes fadeOut { to { transform: translateX(40px); opacity: 0; } }
+  .toast-icon { font-size: 14px; }
+
+  /* ===== ACTIVITY ===== */
+  .activity-item { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+  .activity-txt { font-size: 11px; color: var(--text3); font-family: var(--mono); line-height: 1.5; }
+  .activity-txt b { color: var(--text2); }
+
+  /* ===== PRIORITY COLORS ===== */
+  .p-urgent { color: var(--red); }
+  .p-high { color: var(--amber); }
+  .p-medium { color: var(--blue); }
+  .p-low { color: var(--text3); }
+
+  /* ===== LIST VIEW ===== */
+  .list-view { padding: 20px; }
+  .list-col-group { margin-bottom: 20px; }
+  .list-col-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 10px; background: var(--surface); border-radius: 8px; }
+  .list-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; }
+  .list-table th { font-size: 10px; font-family: var(--mono); color: var(--text3); padding: 6px 12px; text-align: left; font-weight: 600; letter-spacing: 0.7px; }
+  .list-table td { padding: 8px 12px; font-size: 12px; background: var(--surface2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .list-table td:first-child { border-left: 1px solid var(--border); border-radius: 8px 0 0 8px; }
+  .list-table td:last-child { border-right: 1px solid var(--border); border-radius: 0 8px 8px 0; }
+  .list-table tr:hover td { background: var(--surface3); cursor: pointer; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">Task<span>Board</span> Pro</div>
+  <div class="topbar-center">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search cards..." oninput="applyFilters()">
+    </div>
+    <div class="filter-pills">
+      <div class="pill active" onclick="filterPriority(this,'all')">All</div>
+      <div class="pill" onclick="filterPriority(this,'urgent')">🔴 Urgent</div>
+      <div class="pill" onclick="filterPriority(this,'high')">🟡 High</div>
+      <div class="pill" onclick="filterPriority(this,'medium')">🔵 Medium</div>
+      <div class="pill" onclick="filterPriority(this,'low')">Low</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="stats-bar">
+      <div class="stat-chip">Cards: <b id="totalCards">0</b></div>
+      <div class="stat-chip">Done: <b id="doneCards">0</b></div>
+    </div>
+    <button class="btn-sm btn-primary" onclick="openAddCardModal()">+ New Card</button>
+    <button class="btn-sm" onclick="openActivityLog()">📋 Activity</button>
+  </div>
+</div>
+
+<!-- SUB BAR -->
+<div class="subbar">
+  <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+    <option value="none">Sort: Default</option>
+    <option value="priority">Sort: Priority</option>
+    <option value="due">Sort: Due Date</option>
+    <option value="title">Sort: Title A-Z</option>
+    <option value="created">Sort: Newest</option>
+  </select>
+  <div class="label-filter" id="labelFilter">
+    <div class="lf-dot active" style="background:#7c6af7" title="Bug" onclick="filterLabel(this,'bug')"></div>
+    <div class="lf-dot active" style="background:#3dd68c" title="Feature" onclick="filterLabel(this,'feature')"></div>
+    <div class="lf-dot active" style="background:#f5a623" title="Design" onclick="filterLabel(this,'design')"></div>
+    <div class="lf-dot active" style="background:#4da6ff" title="Research" onclick="filterLabel(this,'research')"></div>
+    <div class="lf-dot active" style="background:#f06292" title="Marketing" onclick="filterLabel(this,'marketing')"></div>
+    <div class="lf-dot active" style="background:#26c6da" title="DevOps" onclick="filterLabel(this,'devops')"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="view-toggle">
+    <button class="vt-btn active" id="vt-board" onclick="setView('board')">⊞</button>
+    <button class="vt-btn" id="vt-list" onclick="setView('list')">≡</button>
+  </div>
+  <button class="btn-sm" onclick="openAddColModal()">+ Column</button>
+</div>
+
+<!-- BOARD VIEW -->
+<div class="board-wrap hidden" id="boardView"></div>
+
+<!-- LIST VIEW -->
+<div class="list-view hidden" id="listView"></div>
+
+<!-- MODAL OVERLAY -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA MODEL
+// ============================================================
+let state = {
+  currentView: 'board',
+  filterPriority: 'all',
+  filterLabels: ['bug','feature','design','research','marketing','devops'],
+  searchText: '',
+  sortBy: 'none',
+  dragging: null,
+  editingCardId: null,
+  editingColId: null,
+  activity: [],
+  columns: [],
+  cards: []
+};
+
+function genId() { return 'id' + Math.random().toString(36).substr(2,9); }
+
+const LABELS = {
+  bug: { name: 'BUG', color: '#7c6af7', bg: 'rgba(124,106,247,0.2)' },
+  feature: { name: 'FEATURE', color: '#3dd68c', bg: 'rgba(61,214,140,0.2)' },
+  design: { name: 'DESIGN', color: '#f5a623', bg: 'rgba(245,166,35,0.2)' },
+  research: { name: 'RESEARCH', color: '#4da6ff', bg: 'rgba(77,166,255,0.2)' },
+  marketing: { name: 'MARKETING', color: '#f06292', bg: 'rgba(240,98,146,0.2)' },
+  devops: { name: 'DEVOPS', color: '#26c6da', bg: 'rgba(38,198,218,0.2)' }
+};
+
+const PRIORITIES = {
+  urgent: { label: '⚡ URGENT', cls: 'p-urgent' },
+  high: { label: '▲ HIGH', cls: 'p-high' },
+  medium: { label: '● MED', cls: 'p-medium' },
+  low: { label: '▽ LOW', cls: 'p-low' }
+};
+
+const ASSIGNEES = ['AJ','MK','TN','SL','RP','CB','DX'];
+const A_COLORS = ['#7c6af7','#f06292','#26c6da','#f5a623','#3dd68c','#4da6ff','#ff8a65'];
+
+function logActivity(msg) {
+  state.activity.unshift({ msg, time: new Date().toLocaleTimeString() });
+  if(state.activity.length > 50) state.activity.pop();
+}
+
+// API functions
+async function apiGet(url) {
+  const res = await fetch(url);
+  return res.json();
+}
+
+async function apiPost(url, data) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+async function apiPut(url, data) {
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+async function apiDelete(url) {
+  await fetch(url, { method: 'DELETE' });
+}
+
+async function loadData() {
+  state.columns = await apiGet('/api/columns');
+  state.cards = await apiGet('/api/cards');
+  render();
+}
+
+// ============================================================
+// FILTERING & SORTING
+// ============================================================
+function getFilteredCards(colId) {
+  let cards = state.cards.filter(c => c.colId === colId);
+  const q = state.searchText.toLowerCase();
+  if(q) cards = cards.filter(c => c.title.toLowerCase().includes(q) || (c.desc||'').toLowerCase().includes(q));
+  if(state.filterPriority !== 'all') cards = cards.filter(c => c.priority === state.filterPriority);
+  cards = cards.filter(c => c.labels.some(l => state.filterLabels.includes(l)) || c.labels.length === 0);
+  const s = state.sortBy;
+  if(s==='priority') {
+    const order = {urgent:0,high:1,medium:2,low:3};
+    cards.sort((a,b) => (order[a.priority]||9)-(order[b.priority]||9));
+  } else if(s==='due') {
+    cards.sort((a,b) => (a.due||'9999')>(b.due||'9999')?1:-1);
+  } else if(s==='title') {
+    cards.sort((a,b) => a.title.localeCompare(b.title));
+  } else if(s==='created') {
+    cards.sort((a,b) => b.createdAt - a.createdAt);
+  }
+  return cards;
+}
+
+function applyFilters() {
+  state.searchText = document.getElementById('searchInput').value;
+  state.sortBy = document.getElementById('sortSelect').value;
+  render();
+}
+
+function filterPriority(el, val) {
+  document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  state.filterPriority = val;
+  applyFilters();
+}
+
+function filterLabel(el, lbl) {
+  el.classList.toggle('active');
+  if(state.filterLabels.includes(lbl)) {
+    state.filterLabels = state.filterLabels.filter(x => x!==lbl);
+  } else {
+    state.filterLabels.push(lbl);
+  }
+  applyFilters();
+}
+
+function setView(v) {
+  state.currentView = v;
+  document.getElementById('boardView').classList.toggle('hidden', v!=='board');
+  document.getElementById('listView').classList.toggle('hidden', v!=='list');
+  document.getElementById('vt-board').classList.toggle('active', v==='board');
+  document.getElementById('vt-list').classList.toggle('active', v==='list');
+  render();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const doneCol = state.columns.find(c => c.title === 'Done');
+  const doneCount = doneCol ? state.cards.filter(c => c.colId === doneCol.id).length : 0;
+  document.getElementById('totalCards').textContent = state.cards.length;
+  document.getElementById('doneCards').textContent = doneCount;
+
+  if(state.currentView === 'board') renderBoard();
+  else renderList();
+}
+
+function renderBoard() {
+  const el = document.getElementById('boardView');
+  el.classList.remove('hidden');
+  el.innerHTML = '';
+
+  state.columns.forEach(col => {
+    const filtered = getFilteredCards(col.id);
+    const colEl = document.createElement('div');
+    colEl.className = 'col';
+    colEl.dataset.colId = col.id;
+
+    colEl.addEventListener('dragover', e => { e.preventDefault(); colEl.classList.add('drag-over'); });
+    colEl.addEventListener('dragleave', e => { if(!colEl.contains(e.relatedTarget)) colEl.classList.remove('drag-over'); });
+    colEl.addEventListener('drop', e => { e.preventDefault(); colEl.classList.remove('drag-over'); handleDrop(col.id); });
+
+    colEl.innerHTML = `
+      <div class="col-header">
+        <div class="col-dot" style="background:${col.color}"></div>
+        <div class="col-title">${col.title}</div>
+        <div class="col-count">${filtered.length}</div>
+        <div class="col-actions">
+          <button class="icon-btn" onclick="editColumn('${col.id}')" title="Edit column">✎</button>
+          <button class="icon-btn" onclick="deleteColumn('${col.id}')" title="Delete column">✕</button>
+        </div>
+      </div>
+      <div class="cards-list" id="list-${col.id}"></div>
+      <div class="add-card-row">
+        <button class="add-card-btn" onclick="openAddCardModal('${col.id}')">
+          <span>+</span> Add a card
+        </button>
+      </div>`;
+
+    el.appendChild(colEl);
+
+    const listEl = colEl.querySelector(`#list-${col.id}`);
+    filtered.forEach(card => {
+      listEl.appendChild(buildCardEl(card));
+    });
+  });
+
+  // Add column button
+  const addEl = document.createElement('div');
+  addEl.className = 'add-col';
+  addEl.onclick = openAddColModal;
+  addEl.innerHTML = `<div class="add-col-icon">+</div><div class="add-col-txt">Add column</div>`;
+  el.appendChild(addEl);
+}
+
+function buildCardEl(card) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.cardId = card.id;
+  el.draggable = true;
+
+  el.addEventListener('dragstart', () => { state.dragging = card.id; el.classList.add('dragging'); });
+  el.addEventListener('dragend', () => { el.classList.remove('dragging'); });
+
+  const due = card.due ? getDueClass(card.due) : null;
+  const dueStr = card.due ? formatDate(card.due) : null;
+  const cl = card.checklist || [];
+  const clDone = cl.filter(x=>x.done).length;
+  const pr = PRIORITIES[card.priority] || PRIORITIES.medium;
+
+  const labelsHtml = card.labels.map(l => {
+    const lb = LABELS[l];
+    return `<span class="clabel" style="background:${lb.bg};color:${lb.color}">${lb.name}</span>`;
+  }).join('');
+
+  const clHtml = cl.length ? `
+    <div class="card-checklist-bar">
+      <div class="checklist-txt">${clDone}/${cl.length} tasks</div>
+      <div class="checklist-prog"><div class="checklist-fill" style="width:${cl.length?Math.round(clDone/cl.length*100):0}%"></div></div>
+    </div>` : '';
+
+  const cmHtml = card.comments.length ? `<div class="card-comments-badge">💬 ${card.comments.length}</div>` : '';
+
+  el.innerHTML = `
+    <div class="card-footer-actions">
+      <button class="card-action-btn" onclick="openEditCard(event,'${card.id}')" title="Edit">✎</button>
+      <button class="card-action-btn" onclick="deleteCard(event,'${card.id}')" title="Delete">✕</button>
+    </div>
+    ${labelsHtml.length ? `<div class="card-labels">${labelsHtml}</div>` : ''}
+    <div class="card-title">${card.title}</div>
+    ${card.desc ? `<div class="card-desc">${card.desc}</div>` : ''}
+    <div class="card-meta">
+      <span class="card-priority ${pr.cls}">${pr.label}</span>
+      ${dueStr ? `<span class="card-due ${due}">${dueStr}</span>` : ''}
+      ${cmHtml}
+      ${card.assignee ? `<div class="card-assignee" style="background:${card.assigneeColor}">${card.assignee}</div>` : ''}
+    </div>
+    ${clHtml}`;
+
+  el.addEventListener('click', (e) => {
+    if(!e.target.closest('.card-action-btn')) openEditCard(e, card.id);
+  });
+  return el;
+}
+
+function renderList() {
+  const el = document.getElementById('listView');
+  el.classList.remove('hidden');
+  el.innerHTML = '';
+
+  state.columns.forEach(col => {
+    const cards = getFilteredCards(col.id);
+    const g = document.createElement('div');
+    g.className = 'list-col-group';
+    g.innerHTML = `
+      <div class="list-col-header">
+        <div class="col-dot" style="background:${col.color}"></div>
+        <div style="font-size:13px;font-weight:700">${col.title}</div>
+        <div class="col-count">${cards.length}</div>
+      </div>
+      <table class="list-table">
+        <thead><tr>
+          <th>TITLE</th><th>LABELS</th><th>PRIORITY</th><th>DUE</th><th>ASSIGNEE</th>
+        </tr></thead>
+        <tbody>${cards.map(card => {
+          const due = card.due ? getDueClass(card.due) : '';
+          const pr = PRIORITIES[card.priority] || PRIORITIES.medium;
+          const labels = card.labels.map(l => {
+            const lb = LABELS[l];
+            return `<span class="clabel" style="background:${lb.bg};color:${lb.color};font-size:9px">${lb.name}</span>`;
+          }).join(' ');
+          return `<tr onclick="openEditCard(event,'${card.id}')">
+            <td style="font-weight:600">${card.title}</td>
+            <td>${labels}</td>
+            <td class="${pr.cls}" style="font-size:11px;font-family:var(--mono);font-weight:700">${pr.label}</td>
+            <td><span class="card-due ${due}" style="font-size:10px">${card.due ? formatDate(card.due) : '—'}</span></td>
+            <td>${card.assignee ? `<div class="card-assignee" style="background:${card.assigneeColor};display:inline-flex">${card.assignee}</div>` : '—'}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`;
+    el.appendChild(g);
+  });
+}
+
+// ============================================================
+// DRAG & DROP
+// ============================================================
+function handleDrop(colId) {
+  if(!state.dragging) return;
+  const card = state.cards.find(c => c.id === state.dragging);
+  if(!card || card.colId === colId) { state.dragging = null; return; }
+  const fromCol = state.columns.find(c => c.id === card.colId);
+  const toCol = state.columns.find(c => c.id === colId);
+  card.colId = colId;
+  apiPut(`/api/cards/${card.id}`, card);
+  logActivity(`Moved <b>${card.title}</b> from ${fromCol?.title} → ${toCol?.title}`);
+  state.dragging = null;
+  toast(`Moved to ${toCol?.title}`, '↔');
+  render();
+}
+
+// ============================================================
+// DATE UTILS
+// ============================================================
+function getDueClass(dateStr) {
+  const now = new Date(); const d = new Date(dateStr);
+  const diff = (d - now) / 86400000;
+  if(diff < 0) return 'overdue';
+  if(diff <= 3) return 'soon';
+  return 'ok';
+}
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+function handleOverlayClick(e) { if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+
+// ADD CARD
+function openAddCardModal(colId) {
+  const colOptions = state.columns.map(c => `<option value="${c.id}" ${c.id===colId?'selected':''}>${c.title}</option>`).join('');
+  const assigneeOpts = ASSIGNEES.map((a,i) => `<option value="${a}" style="background:${A_COLORS[i]}">${a}</option>`).join('');
+  const labelPicker = Object.entries(LABELS).map(([k,v]) =>
+    `<div class="lp-item" id="lp-${k}" style="background:${v.bg};color:${v.color}" onclick="toggleLabel('${k}')">${v.name}</div>`
+  ).join('');
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">New Card</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <div class="form-label">TITLE</div>
+      <input class="form-input" id="f-title" placeholder="Card title..." />
+    </div>
+    <div class="form-group">
+      <div class="form-label">DESCRIPTION</div>
+      <textarea class="form-textarea" id="f-desc" placeholder="Add more detail..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">COLUMN</div>
+        <select class="form-select" id="f-col">${colOptions}</select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">PRIORITY</div>
+        <select class="form-select" id="f-priority">
+          <option value="low">▽ Low</option>
+          <option value="medium" selected>● Medium</option>
+          <option value="high">▲ High</option>
+          <option value="urgent">⚡ Urgent</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">DUE DATE</div>
+        <input type="date" class="form-input" id="f-due" />
+      </div>
+      <div class="form-group">
+        <div class="form-label">ASSIGNEE</div>
+        <select class="form-select" id="f-assignee">
+          <option value="">None</option>
+          ${assigneeOpts}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">LABELS</div>
+      <div class="label-picker" id="labelPicker">${labelPicker}</div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">CHECKLIST</div>
+      <div class="checklist-section">
+        <div class="checklist-add">
+          <input class="form-input" id="f-cl-new" placeholder="Add task..." onkeydown="if(event.key==='Enter')addChecklistItem('new')">
+          <button class="btn-sm" onclick="addChecklistItem('new')">Add</button>
+        </div>
+        <div id="f-cl-list"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-full" onclick="closeModal()">Cancel</button>
+      <button class="btn-full accent" onclick="saveNewCard()">Create Card</button>
+    </div>
+  `);
+  window._tempChecklist = [];
+  window._tempLabels = [];
+}
+
+let _editChecklist = [];
+let _editLabels = [];
+
+function toggleLabel(key) {
+  const isEdit = !!state.editingCardId;
+  const arr = isEdit ? _editLabels : (window._tempLabels || (window._tempLabels=[]));
+  const el = document.getElementById('lp-'+key);
+  if(arr.includes(key)) {
+    arr.splice(arr.indexOf(key),1);
+    el.classList.remove('selected');
+  } else {
+    arr.push(key);
+    el.classList.add('selected');
+  }
+}
+
+function addChecklistItem(mode) {
+  const inp = document.getElementById(mode==='new'?'f-cl-new':'f-cl-new-edit');
+  if(!inp) return;
+  const text = inp.value.trim();
+  if(!text) return;
+  const item = { id: genId(), text, done: false };
+  const arr = mode==='new' ? (window._tempChecklist||(window._tempChecklist=[])) : _editChecklist;
+  arr.push(item);
+  inp.value = '';
+  renderChecklistUI(mode);
+}
+
+function renderChecklistUI(mode) {
+  const arr = mode==='new' ? (window._tempChecklist||[]) : _editChecklist;
+  const containerId = mode==='new' ? 'f-cl-list' : 'f-cl-list-edit';
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = arr.map(item => `
+    <div class="cl-item">
+      <input type="checkbox" ${item.done?'checked':''} onchange="toggleCLItem('${item.id}','${mode}')">
+      <span class="cl-item-txt ${item.done?'done':''}">${item.text}</span>
+      <button class="cl-del" onclick="deleteCLItem('${item.id}','${mode}')">✕</button>
+    </div>`).join('');
+}
+
+function toggleCLItem(id, mode) {
+  const arr = mode==='new' ? window._tempChecklist : _editChecklist;
+  const item = arr.find(x=>x.id===id);
+  if(item) item.done = !item.done;
+  renderChecklistUI(mode);
+}
+function deleteCLItem(id, mode) {
+  if(mode==='new') window._tempChecklist = window._tempChecklist.filter(x=>x.id!==id);
+  else _editChecklist = _editChecklist.filter(x=>x.id!==id);
+  renderChecklistUI(mode);
+}
+
+async function saveNewCard() {
+  const title = document.getElementById('f-title').value.trim();
+  if(!title) { toast('Title is required!','⚠'); return; }
+  const colId = document.getElementById('f-col').value;
+  const ai = document.getElementById('f-assignee').value;
+  const aiIdx = ASSIGNEES.indexOf(ai);
+  const card = {
+    colId,
+    title,
+    desc: document.getElementById('f-desc').value.trim(),
+    labels: [...(window._tempLabels||[])],
+    priority: document.getElementById('f-priority').value,
+    due: document.getElementById('f-due').value || null,
+    assignee: ai || null,
+    assigneeColor: ai ? A_COLORS[aiIdx] : null,
+    checklist: [...(window._tempChecklist||[])],
+    comments: []
+  };
+  const newCard = await apiPost('/api/cards', card);
+  state.cards.push(newCard);
+  logActivity(`Created card <b>${card.title}</b> in ${state.columns.find(c=>c.id===colId)?.title}`);
+  toast('Card created!','✓');
+  closeModal(); render();
+}
+
+// EDIT CARD
+function openEditCard(e, cardId) {
+  e.stopPropagation();
+  state.editingCardId = cardId;
+  const card = state.cards.find(c=>c.id===cardId);
+  if(!card) return;
+  _editChecklist = JSON.parse(JSON.stringify(card.checklist||[]));
+  _editLabels = [...(card.labels||[])];
+
+  const colOptions = state.columns.map(c => `<option value="${c.id}" ${c.id===card.colId?'selected':''}>${c.title}</option>`).join('');
+  const assigneeOpts = ASSIGNEES.map((a,i) => `<option value="${a}" ${a===card.assignee?'selected':''} style="background:${A_COLORS[i]}">${a}</option>`).join('');
+  const labelPicker = Object.entries(LABELS).map(([k,v]) =>
+    `<div class="lp-item ${_editLabels.includes(k)?'selected':''}" id="lp-${k}" style="background:${v.bg};color:${v.color}" onclick="toggleLabel('${k}')">${v.name}</div>`
+  ).join('');
+
+  const commentsHtml = card.comments.map(cm => `
+    <div class="comment-item">
+      <div class="comment-avatar" style="background:${cm.color}">${cm.author}</div>
+      <div class="comment-body">
+        <span class="comment-author">${cm.author}</span>
+        <span class="comment-time" style="margin-left:6px">${cm.time}</span>
+        <div class="comment-text">${cm.text}</div>
+      </div>
+    </div>`).join('');
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Edit Card</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <div class="form-label">TITLE</div>
+      <input class="form-input" id="f-title" value="${card.title}" />
+    </div>
+    <div class="form-group">
+      <div class="form-label">DESCRIPTION</div>
+      <textarea class="form-textarea" id="f-desc">${card.desc||''}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">COLUMN</div>
+        <select class="form-select" id="f-col">${colOptions}</select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">PRIORITY</div>
+        <select class="form-select" id="f-priority">
+          <option value="low" ${card.priority==='low'?'selected':''}>▽ Low</option>
+          <option value="medium" ${card.priority==='medium'?'selected':''}>● Medium</option>
+          <option value="high" ${card.priority==='high'?'selected':''}>▲ High</option>
+          <option value="urgent" ${card.priority==='urgent'?'selected':''}>⚡ Urgent</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">DUE DATE</div>
+        <input type="date" class="form-input" id="f-due" value="${card.due||''}" />
+      </div>
+      <div class="form-group">
+        <div class="form-label">ASSIGNEE</div>
+        <select class="form-select" id="f-assignee">
+          <option value="">None</option>
+          ${assigneeOpts}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">LABELS</div>
+      <div class="label-picker" id="labelPicker">${labelPicker}</div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">CHECKLIST</div>
+      <div class="checklist-section">
+        <div class="checklist-add">
+          <input class="form-input" id="f-cl-new-edit" placeholder="Add task..." onkeydown="if(event.key==='Enter')addChecklistItem('edit')">
+          <button class="btn-sm" onclick="addChecklistItem('edit')">Add</button>
+        </div>
+        <div id="f-cl-list-edit"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">COMMENTS (${card.comments.length})</div>
+      <div class="comments-section">
+        ${commentsHtml}
+        <div class="comment-input-row">
+          <input class="form-input" id="f-comment" placeholder="Add a comment..." onkeydown="if(event.key==='Enter')addComment('${card.id}')">
+          <button class="btn-sm" onclick="addComment('${card.id}')">Post</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-full danger" onclick="deleteCard(null,'${card.id}')">Delete</button>
+      <div style="flex:1"></div>
+      <button class="btn-full" onclick="closeModal()">Cancel</button>
+      <button class="btn-full accent" onclick="saveEditCard('${card.id}')">Save Changes</button>
+    </div>
+  `);
+
+  renderChecklistUI('edit');
+}
+
+async function saveEditCard(cardId) {
+  const card = state.cards.find(c=>c.id===cardId);
+  if(!card) return;
+  const ai = document.getElementById('f-assignee').value;
+  const aiIdx = ASSIGNEES.indexOf(ai);
+  card.title = document.getElementById('f-title').value.trim() || card.title;
+  card.desc = document.getElementById('f-desc').value.trim();
+  card.colId = document.getElementById('f-col').value;
+  card.priority = document.getElementById('f-priority').value;
+  card.due = document.getElementById('f-due').value || null;
+  card.assignee = ai || null;
+  card.assigneeColor = ai ? A_COLORS[aiIdx] : null;
+  card.labels = [..._editLabels];
+  card.checklist = [..._editChecklist];
+  await apiPut(`/api/cards/${card.id}`, card);
+  logActivity(`Updated card <b>${card.title}</b>`);
+  toast('Card saved!','✓');
+  closeModal(); state.editingCardId = null; render();
+}
+
+async function addComment(cardId) {
+  const inp = document.getElementById('f-comment');
+  const text = inp.value.trim();
+  if(!text) return;
+  const card = state.cards.find(c=>c.id===cardId);
+  if(!card) return;
+  const ai = 'ME';
+  const newComment = { id: genId(), author: ai, color: '#7c6af7', text, time: 'Just now' };
+  card.comments.push(newComment);
+  await apiPut(`/api/cards/${card.id}`, card);
+  inp.value = '';
+  logActivity(`Commented on <b>${card.title}</b>`);
+  // Refresh comments section
+  const cSection = document.querySelector('.comments-section');
+  if(cSection) {
+    const existing = cSection.querySelectorAll('.comment-item');
+    existing.forEach(e=>e.remove());
+    const inputRow = cSection.querySelector('.comment-input-row');
+    card.comments.forEach(cm => {
+      const div = document.createElement('div');
+      div.className = 'comment-item';
+      div.innerHTML = `
+        <div class="comment-avatar" style="background:${cm.color}">${cm.author}</div>
+        <div class="comment-body">
+          <span class="comment-author">${cm.author}</span>
+          <span class="comment-time" style="margin-left:6px">${cm.time}</span>
+          <div class="comment-text">${cm.text}</div>
+        </div>`;
+      cSection.insertBefore(div, inputRow);
+    });
+  }
+}
+
+async function deleteCard(e, cardId) {
+  if(e) e.stopPropagation();
+  const card = state.cards.find(c=>c.id===cardId);
+  if(!card) return;
+  await apiDelete(`/api/cards/${card.id}`);
+  state.cards = state.cards.filter(c=>c.id!==cardId);
+  logActivity(`Deleted card <b>${card.title}</b>`);
+  toast('Card deleted','🗑');
+  closeModal(); state.editingCardId = null; render();
+}
+
+// COLUMN MODALS
+function openAddColModal() {
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Add Column</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <div class="form-label">COLUMN NAME</div>
+      <input class="form-input" id="f-col-name" placeholder="e.g. Testing, Blocked..." />
+    </div>
+    <div class="form-group">
+      <div class="form-label">COLOR</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${['#7c6af7','#3dd68c','#f5a623','#4da6ff','#f06292','#26c6da','#ff8a65','#ff5f5f'].map(c =>
+          `<div onclick="selectColColor('${c}')" id="cc-${c.slice(1)}" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:2px solid transparent;transition:all 0.15s" title="${c}"></div>`
+        ).join('')}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-full" onclick="closeModal()">Cancel</button>
+      <button class="btn-full accent" onclick="saveNewCol()">Add Column</button>
+    </div>
+  `);
+  window._selectedColColor = '#7c6af7';
+  selectColColor('#7c6af7');
+}
+
+function selectColColor(c) {
+  window._selectedColColor = c;
+  document.querySelectorAll('[id^=cc-]').forEach(el => el.style.borderColor='transparent');
+  const key = c.slice(1);
+  const el = document.getElementById('cc-'+key);
+  if(el) el.style.borderColor = '#fff';
+}
+
+async function saveNewCol() {
+  const name = document.getElementById('f-col-name').value.trim();
+  if(!name) { toast('Column name required!','⚠'); return; }
+  const col = { title: name, color: window._selectedColColor||'#7c6af7' };
+  const newCol = await apiPost('/api/columns', col);
+  state.columns.push(newCol);
+  logActivity(`Added column <b>${name}</b>`);
+  toast(`Column "${name}" added`,'✓');
+  closeModal(); render();
+}
+
+function editColumn(colId) {
+  const col = state.columns.find(c=>c.id===colId);
+  if(!col) return;
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Edit Column</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <div class="form-label">COLUMN NAME</div>
+      <input class="form-input" id="f-col-name" value="${col.title}" />
+    </div>
+    <div class="form-group">
+      <div class="form-label">COLOR</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${['#7c6af7','#3dd68c','#f5a623','#4da6ff','#f06292','#26c6da','#ff8a65','#ff5f5f'].map(c =>
+          `<div onclick="selectColColor('${c}')" id="cc-${c.slice(1)}" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c===col.color?'#fff':'transparent'};transition:all 0.15s"></div>`
+        ).join('')}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-full danger" onclick="deleteColumn('${colId}')">Delete Column</button>
+      <div style="flex:1"></div>
+      <button class="btn-full" onclick="closeModal()">Cancel</button>
+      <button class="btn-full accent" onclick="saveEditCol('${colId}')">Save</button>
+    </div>
+  `);
+  window._selectedColColor = col.color;
+}
+
+async function saveEditCol(colId) {
+  const col = state.columns.find(c=>c.id===colId);
+  if(!col) return;
+  col.title = document.getElementById('f-col-name').value.trim() || col.title;
+  col.color = window._selectedColColor || col.color;
+  await apiPut(`/api/columns/${col.id}`, col);
+  logActivity(`Renamed column to <b>${col.title}</b>`);
+  toast('Column updated','✓');
+  closeModal(); render();
+}
+
+async function deleteColumn(colId) {
+  const col = state.columns.find(c=>c.id===colId);
+  const hasCards = state.cards.some(c=>c.colId===colId);
+  if(hasCards && !confirm(`Column "${col?.title}" has cards. Delete them too?`)) return;
+  await apiDelete(`/api/columns/${colId}`);
+  state.columns = state.columns.filter(c=>c.id!==colId);
+  state.cards = state.cards.filter(c=>c.colId!==colId);
+  logActivity(`Deleted column <b>${col?.title}</b>`);
+  toast('Column deleted','🗑');
+  closeModal(); render();
+}
+
+// ACTIVITY LOG
+function openActivityLog() {
+  const html = state.activity.length ? state.activity.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot"></div>
+      <div class="activity-txt"><b>${a.time}</b> — ${a.msg}</div>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px;font-family:var(--mono)">No activity yet.</div>';
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Activity Log</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div style="max-height:400px;overflow-y:auto">${html}</div>
+    <div class="modal-actions">
+      <button class="btn-full accent" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg, icon='ℹ') {
+  const c = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="toast-icon">${icon}</span>${msg}`;
+  c.appendChild(el);
+  setTimeout(() => { el.classList.add('fadeOut'); setTimeout(()=>el.remove(),300); }, 2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+setView('board');
+loadData();
+logActivity('Board loaded');
+</script>
+</body>
+</html>

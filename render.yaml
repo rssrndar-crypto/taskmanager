@@ -1,0 +1,8 @@
+services:
+  - type: web_service
+    name: taskmanager
+    env: java
+    plan: free
+    branch: main
+    buildCommand: mvn -DskipTests clean package
+    startCommand: java -jar target/taskmanager-0.0.1-SNAPSHOT.jar

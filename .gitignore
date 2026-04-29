@@ -1,0 +1,23 @@
+# Java build
+/target/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# IntelliJ
+*.iml
+.idea/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Mac
+.DS_Store
+
+# Maven
+.mvn/

@@ -1,2 +1,85 @@
-# taskmanager
-event
+# TaskBoard Pro - Full Stack Task Manager
+
+A modern, full-stack Kanban-style task management application built with Java Spring Boot and vanilla JavaScript.
+
+## Features
+
+- **Kanban Board**: Drag and drop cards between columns
+- **Card Management**: Create, edit, delete cards with priorities, due dates, assignees, labels, checklists, and comments
+- **Column Management**: Add, edit, delete columns
+- **Filtering & Sorting**: Filter by priority, labels, search text; sort by various criteria
+- **Views**: Board view and list view
+- **Activity Log**: Track changes and actions
+- **Responsive Design**: Modern dark UI with smooth animations
+
+## Tech Stack
+
+- **Backend**: Java 17, Spring Boot 3.2, Spring Data JPA, H2 Database
+- **Frontend**: Vanilla JavaScript, HTML5, CSS3
+- **Database**: H2 (in-memory for development)
+
+## Getting Started
+
+### Prerequisites
+
+- Java 17
+- Maven 3.6+
+
+### Running the Application
+
+1. Clone the repository
+2. Navigate to the project directory
+3. Build the project:
+   ```bash
+   mvn clean install
+   ```
+4. Run the application:
+   ```bash
+   mvn spring-boot:run
+   ```
+5. Open your browser and go to `http://localhost:8080`
+
+The application will start with sample data including columns and cards.
+
+## API Endpoints
+
+- `GET /api/columns` - Get all columns
+- `POST /api/columns` - Create a new column
+- `PUT /api/columns/{id}` - Update a column
+- `DELETE /api/columns/{id}` - Delete a column
+- `GET /api/cards` - Get all cards
+- `GET /api/cards/column/{colId}` - Get cards by column
+- `POST /api/cards` - Create a new card
+- `PUT /api/cards/{id}` - Update a card
+- `DELETE /api/cards/{id}` - Delete a card
+
+## Database
+
+The application uses H2 in-memory database. You can access the H2 console at `http://localhost:8080/h2-console` with:
+- JDBC URL: `jdbc:h2:mem:testdb`
+- Username: `sa`
+- Password: (empty)
+
+## Development
+
+The frontend is served as static files from `src/main/resources/static/`. All API calls are made to the backend using fetch API.
+
+## Deploying to Render
+
+This project can be deployed to Render with the built-in Java environment.
+
+1. Connect your GitHub repository to Render.
+2. Create a new **Web Service**.
+3. Use these settings:
+   - Environment: `Java`
+   - Build Command: `mvn -DskipTests clean package`
+   - Start Command: `java -jar target/taskmanager-0.0.1-SNAPSHOT.jar`
+4. Render will automatically set the `PORT` environment variable.
+
+### Optional Render manifest
+
+A `render.yaml` manifest is included for easy deployment with Render.
+
+## License
+
+This project is for educational purposes.
